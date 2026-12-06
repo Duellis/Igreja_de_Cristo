@@ -162,11 +162,6 @@ html,body{overflow-x:hidden;max-width:100vw;}
 /* Safe-area para iPhone com notch/Dynamic Island */
 header{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));}
 .container{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));}
-/* Nav desktop: visível apenas em telas grandes */
-@media(min-width:769px){
-  .nav-desktop{display:flex !important;}
-  .nav-mobile-toggle{display:none;}
-}
 /* Inputs com 16px no mobile para evitar zoom automático no iOS */
 @media(max-width:768px){
   .form-group input,.form-group textarea,.form-group select,input,select{font-size:16px !important;}

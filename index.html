@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
 <title>A Igreja de Cristo</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
 <style>
@@ -150,8 +151,11 @@ footer{border-top:1px solid var(--border);padding:22px 18px;text-align:center;ma
 @media(max-width:768px){.estudos-grid{grid-template-columns:1fr;padding:12px 0;}}
 
 /* ===== MELHORIAS DE RESPONSIVIDADE GLOBAL ===== */
+/* Forçar tema escuro no browser (evita audio player branco) */
+:root{color-scheme:dark;}
 /* Suprimir tap-highlight e zoom em botões/links no iOS/Android */
-*{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;}
+*{-webkit-tap-highlight-color:transparent;}
+button,input,select,textarea{-webkit-touch-callout:none;}
 button,a{touch-action:manipulation;}
 /* Evitar overflow horizontal em qualquer dispositivo */
 html,body{overflow-x:hidden;max-width:100vw;}

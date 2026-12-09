@@ -1496,6 +1496,31 @@ function filtrarEstudos(campo,valor){
   renderEstudos();
 }
 
+var _ytApiFila=[];
+function _carregarYtApi(cb){
+  if(window.YT&&window.YT.Player){cb();return;}
+  _ytApiFila.push(cb);
+  if(document.getElementById('ytIframeApi')) return;
+  var anterior=window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady=function(){
+    if(typeof anterior==='function'){try{anterior();}catch(e){}}
+    var fila=_ytApiFila.slice(); _ytApiFila=[];
+    fila.forEach(function(fn){try{fn();}catch(e){}});
+  };
+  var s=document.createElement('script');
+  s.id='ytIframeApi';
+  s.src='https://www.youtube.com/iframe_api';
+  document.head.appendChild(s);
+}
+
+// Pausa todos os outros vídeos da aba Estudos (menos o informado)
+function _pausarOutrosEstudos(atual){
+  document.querySelectorAll('#estudosList iframe').forEach(function(f){
+    if(f===atual||!f.contentWindow) return;
+    try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),'*');}catch(e){}
+  });
+}
+
 function tocarEstudoVideo(el){
   var vid=el.getAttribute('data-vid');
   if(!vid||el.querySelector('iframe')) return;
@@ -1504,7 +1529,18 @@ function tocarEstudoVideo(el){
   el.removeAttribute('onkeydown');
   el.removeAttribute('role');
   el.removeAttribute('tabindex');
-  el.innerHTML='<iframe src="https://www.youtube.com/embed/'+vid+'?autoplay=1&rel=0" title="Vídeo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+  var origem=(location.protocol==='http:'||location.protocol==='https:')?'&origin='+encodeURIComponent(location.origin):'';
+  el.innerHTML='<iframe src="https://www.youtube.com/embed/'+vid+'?autoplay=1&rel=0&enablejsapi=1'+origem+'" title="Vídeo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+  var ifr=el.querySelector('iframe');
+  _pausarOutrosEstudos(ifr);
+  // Quando um vídeo já carregado voltar a tocar (play dentro do próprio player), pausa os demais
+  _carregarYtApi(function(){
+    try{
+      new YT.Player(ifr,{events:{onStateChange:function(ev){
+        if(ev.data===1) _pausarOutrosEstudos(ifr);
+      }}});
+    }catch(e){}
+  });
 }
 
 function renderEstudos(){

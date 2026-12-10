@@ -559,17 +559,38 @@ function pararTodosIframes(){
     }
   });
 }
+/* ── LINK DIRETO PARA ABAS (ex.: site.com.br/#estudos) ── */
+var _abasValidas=['inicio','historia','hinario','recados','videos','estudos','mural','cadastro'];
+function _atualizarHash(n){
+  try{
+    if(!window.history||!history.replaceState) return;
+    var novo=(n==='inicio')?'':'#'+n;
+    if(location.hash===novo||(novo===''&&location.hash==='')) return;
+    history.replaceState(null,'',location.pathname+location.search+novo);
+  }catch(e){}
+}
+function abrirAbaPorHash(){
+  var n=(location.hash||'').replace('#','').toLowerCase();
+  if(_abasValidas.indexOf(n)<0) return;
+  var mob=document.querySelector('.nav-mobile-link[onclick*="\''+n+'\'"]');
+  navegar(n,mob);
+  var desk=document.querySelector('.nav-link[onclick*="\''+n+'\'"]');
+  if(desk) desk.classList.add('active');
+}
+window.addEventListener('hashchange',abrirAbaPorHash);
+
 function mudarAba(n,btn){
   pararTodosIframes();
   document.querySelectorAll('.nav-link').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
   if(btn)btn.classList.add('active');
   document.getElementById('tab-'+n).classList.add('active');
+  _atualizarHash(n);
 }
 function toggleMenu(){document.getElementById('hamburgerBtn').classList.toggle('active');document.getElementById('navMobile').classList.toggle('active');document.getElementById('navOverlay').classList.toggle('active');}
 function fecharMenu(){document.getElementById('hamburgerBtn').classList.remove('active');document.getElementById('navMobile').classList.remove('active');document.getElementById('navOverlay').classList.remove('active');}
-function navegar(n,btn){pararTodosIframes();document.querySelectorAll('.nav-mobile-link').forEach(l=>l.classList.remove('active'));if(btn)btn.classList.add('active');document.querySelectorAll('.nav-link').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+n).classList.add('active');fecharMenu();window.scrollTo({top:0,behavior:'smooth'});}
-function irParaInicio(){pararTodosIframes();document.querySelectorAll('.nav-mobile-link').forEach(l=>l.classList.remove('active'));const first=document.querySelector('.nav-mobile-link');if(first)first.classList.add('active');document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.getElementById('tab-inicio').classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+function navegar(n,btn){pararTodosIframes();document.querySelectorAll('.nav-mobile-link').forEach(l=>l.classList.remove('active'));if(btn)btn.classList.add('active');document.querySelectorAll('.nav-link').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+n).classList.add('active');_atualizarHash(n);fecharMenu();window.scrollTo({top:0,behavior:'smooth'});}
+function irParaInicio(){pararTodosIframes();document.querySelectorAll('.nav-mobile-link').forEach(l=>l.classList.remove('active'));const first=document.querySelector('.nav-mobile-link');if(first)first.classList.add('active');document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.getElementById('tab-inicio').classList.add('active');_atualizarHash('inicio');window.scrollTo({top:0,behavior:'smooth'});}
 /* ── ORDENAÇÃO BÍBLICA ARA ── */
 var _livrosARA=[
   'Gênesis','Êxodo','Levítico','Números','Deuteronômio',
@@ -1740,6 +1761,7 @@ function excluirEstudo(id){
 }
 
 init();
+abrirAbaPorHash();
 </script>
 
 <div class="overlay" id="formEstudoOverlay">
